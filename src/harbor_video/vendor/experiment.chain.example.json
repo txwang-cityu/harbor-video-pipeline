@@ -1,0 +1,53 @@
+{
+  "protocol": "cross_agent_execution_v1",
+  "primary_condition": {
+    "session_scope": "one_domain_five_video_chain_one_native_conversation",
+    "feedback": "none",
+    "scoring": "operation_gated",
+    "transport": "strict_causal_native_resolution_silent_deltas",
+    "fine_input": "verified_unmarked_native_png",
+    "fine_output": "one_annotated_png",
+    "wall_seconds_per_question": 600,
+    "web": false,
+    "delegation": false,
+    "memories": "fresh_per_trajectory",
+    "chain_length": 5,
+    "previous_task_tail": "released_with_next_video_first_question",
+    "video_order_seed": 20261107,
+    "fine_exposure": "parent_operation_present"
+  },
+  "main_metric": "mean_domain(mean_video(mean_question(criterion_credit)))",
+  "coverage_required": "complete before formal ranking",
+  "repeat_unit": "entire domain chain trajectory",
+  "agent_configurations": [
+    {
+      "label": "codex_sol_max",
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "max",
+      "runtime_version": "codex-cli 0.161.0"
+    },
+    {
+      "label": "claude_exact_model",
+      "provider": "claude",
+      "model": "REPLACE_WITH_EXACT_MODEL_ID",
+      "effort": "REPLACE_WITH_VERIFIED_HIGHEST_SINGLE_AGENT_EFFORT",
+      "runtime_version": "REPLACE_WITH_EXACT_VERSION_OUTPUT"
+    }
+  ],
+  "environment": {
+    "worker_image": "REPLACE_WITH_PINNED_COMMON_ENVIRONMENT_RELEASE",
+    "cpu_count": 4,
+    "memory_gb": 8,
+    "process_limit": 256,
+    "network_policy": "externally_verified_inference_only",
+    "image_inspection": "native agent tool",
+    "local_tools": [
+      "Python",
+      "Pillow",
+      "ffmpeg",
+      "GNU timeout"
+    ],
+    "credentials": "provision privately outside task mounts"
+  }
+}

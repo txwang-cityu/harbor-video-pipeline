@@ -1,0 +1,23 @@
+/tmp/harbor-video-pipeline-venv/lib/python3.13/site-packages/harbor/cli/tasks.py:112: SyntaxWarning: invalid escape sequence '\['
+  Option("--no-package", help="Do not include \[task] section in task.toml."),
+Skipped: agents[0]: kwargs validation; agent has no options schema.
+   video-pipeline agent auth resolution (dry run)
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Setting             ┃ Value                       ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ Parsed provider     │ Not resolved                │
+├─────────────────────┼─────────────────────────────┤
+│ Resolved model      │ smoke/perfect               │
+├─────────────────────┼─────────────────────────────┤
+│ Endpoint            │ Agent/SDK default (unknown) │
+├─────────────────────┼─────────────────────────────┤
+│ API format          │ Agent/SDK default           │
+├─────────────────────┼─────────────────────────────┤
+│ API key precedence  │ No agent auth resolution    │
+├─────────────────────┼─────────────────────────────┤
+│ Base URL precedence │ No agent auth resolution    │
+└─────────────────────┴─────────────────────────────┘
+No agent auth resolution
+Keys and model availability were not verified. Native login or other
+authentication may apply when no API key is found.
+Docker daemon is not running. Please start Docker and try again.

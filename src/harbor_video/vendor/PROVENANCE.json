@@ -1,0 +1,142 @@
+{
+  "snapshot_date": "2026-12-07",
+  "files": [
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/usage.py",
+      "source_sha256": "7e18b834ab060cd14558552192e2f323afdb58507b08c33fd7f4f9f892e5b088",
+      "vendored_file": "usage.py",
+      "vendored_sha256": "7e18b834ab060cd14558552192e2f323afdb58507b08c33fd7f4f9f892e5b088",
+      "changes": "Unchanged copy."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/mapping.py",
+      "source_sha256": "20d688c1ee4352beec264503418322ab040137b48e1ca908c3fa4005463cb5f9",
+      "vendored_file": "mapping.py",
+      "vendored_sha256": "20d688c1ee4352beec264503418322ab040137b48e1ca908c3fa4005463cb5f9",
+      "changes": "Unchanged copy."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/native.py",
+      "source_sha256": "756a840601408f1966ab487d54dfa0f9c23d03475c433b931d8856a8e85677d5",
+      "vendored_file": "native.py",
+      "vendored_sha256": "5a4f898b19d0738674837733ece6b7a3a8614f296cc05f53ddc7debdcb9ae8e8",
+      "changes": "Retain only session identity validation; remove invocation/container helpers."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/gating.py",
+      "source_sha256": "cf1189c02d7cd7d758a445b89e0c86e2c3bca00dd6a7329956a77d08731cd6f2",
+      "vendored_file": "gating.py",
+      "vendored_sha256": "cf1189c02d7cd7d758a445b89e0c86e2c3bca00dd6a7329956a77d08731cd6f2",
+      "changes": "Unchanged copy."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/timeout_policy.py",
+      "source_sha256": "0ecf93f24cbe899e9b0c7220bb903e24cf10e4d6e8d14e004b7f448919c52b2e",
+      "vendored_file": "timeout_policy.py",
+      "vendored_sha256": "0ecf93f24cbe899e9b0c7220bb903e24cf10e4d6e8d14e004b7f448919c52b2e",
+      "changes": "Unchanged copy."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/continuation.py",
+      "source_sha256": "4812e5a8584353272e5b63178a008e52302e277ca679d40755314f0e093dfffc",
+      "vendored_file": "continuation.py",
+      "vendored_sha256": "4812e5a8584353272e5b63178a008e52302e277ca679d40755314f0e093dfffc",
+      "changes": "Unchanged copy."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/grading.py",
+      "source_sha256": "1f25ddc1689e36b3a92e230ef90c4b7db08dbc11886b3ea3956b7ec0914762b6",
+      "vendored_file": "grading.py",
+      "vendored_sha256": "1f25ddc1689e36b3a92e230ef90c4b7db08dbc11886b3ea3956b7ec0914762b6",
+      "changes": "Unchanged copy."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/controller.py",
+      "source_sha256": "f5dc5647c69b60b60eb988c6f03ee40f931ac31c065463e20cdd9d78d1d89320",
+      "vendored_file": "controller.py",
+      "vendored_sha256": "f5dc5647c69b60b60eb988c6f03ee40f931ac31c065463e20cdd9d78d1d89320",
+      "changes": "Unchanged copy."
+    },
+    {
+      "source": "minimal_video_pipeline/harness/media.py",
+      "source_sha256": "c0a03d0705ac76b71ec9721181b827a087b4aedc7f9ff694251c0d3a1049f7dd",
+      "vendored_file": "media_primitives.py",
+      "vendored_sha256": "91a8078d7789b4295bac8f4c7de1ed0294535f65472a5819b680b0ef246ce803",
+      "changes": "Extract original PTS functions; use portable JSON writer, require, ffmpeg lookup and original clip encoding policy."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/natural.py",
+      "source_sha256": "39b879d1dba6802d5dbf922d87efe40612b3017d1f100ed4e81ee69e79bc140a",
+      "vendored_file": "natural.py",
+      "vendored_sha256": "39b879d1dba6802d5dbf922d87efe40612b3017d1f100ed4e81ee69e79bc140a",
+      "changes": "Unchanged copy."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/media.py",
+      "source_sha256": "0ca1704061392352ede34e6d59d9c45b912afb3879ca4f2b0dab98346dcd7165",
+      "vendored_file": "media.py",
+      "vendored_sha256": "0aedc018f8b2b595e2a84c546a11684d9f3db124cecf3850e75acdbdcde37ca0",
+      "changes": "Use local private media_primitives imports and portable PATH/FFMPEG lookup."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/prompts/solver.txt",
+      "source_sha256": "8f09ee3591b76893e883cabd6094a79c0dab91bea4e58074d40ba80822e707cf",
+      "vendored_file": "prompts/solver.txt",
+      "changes": "Unchanged copy."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/prompts/judge.txt",
+      "source_sha256": "d3262d694b34529354667e8307b0decbd0cdbcd2ac98a0fbe4b3005722c4b244",
+      "vendored_file": "prompts/judge.txt",
+      "changes": "Unchanged copy."
+    },
+    {
+      "source": "minimal_video_pipeline/harness/clip_policy.py",
+      "source_sha256": "b43b31f18e1eb5066b11aa3444a4b00f2fde06a2652d79088303f30055a8eb55",
+      "vendored_file": "media_primitives.py",
+      "changes": "encoding_for extracted with identical values; require replaced by local equivalent."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/experiment.example.json",
+      "source_sha256": "5b7b1ac0b4917d6964a908265ca0df814ad4e502756355335cda76102e374c75",
+      "vendored_file": "experiment.example.json",
+      "changes": "Unchanged public experiment template for protocol regression tests."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/experiment.chain.example.json",
+      "source_sha256": "59073ab56a0a5b2e6c18ff357b394accde9aebebb67bfd122d0ddbc174689f45",
+      "vendored_file": "experiment.chain.example.json",
+      "changes": "Unchanged public experiment template for protocol regression tests."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/test_controller.py",
+      "source_sha256": "f4e0714ee77905e3c7a85b0547841a4f89bde13f8dda278e743d5e7d845a6e56",
+      "vendored_file": "../../../tests/test_original_controller.py",
+      "changes": "Adapt imports and mock paths to harbor_video.vendor; keep test fixtures in temporary storage and honor configured FFMPEG."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/test_chains.py",
+      "source_sha256": "88993238eb35a8aae63eff70105ecfabd91117eb405991e83cdcefa26979b6ed",
+      "vendored_file": "../../../tests/test_original_chains.py",
+      "changes": "Adapt imports and mock paths to harbor_video.vendor; keep test fixtures in temporary storage and honor configured FFMPEG."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/test_gating.py",
+      "source_sha256": "c312023a5756ee08d423f9cccbb8231c8c644b3ecfd2d24ec2781c93862afa0a",
+      "vendored_file": "../../../tests/test_original_gating.py",
+      "changes": "Adapt imports and mock paths to harbor_video.vendor; keep test fixtures in temporary storage and honor configured FFMPEG."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/test_grading.py",
+      "source_sha256": "4a35fbf24f96d7cfcb5a444e0a65421cab5aa56eea81cbf5fb45f5808342a909",
+      "vendored_file": "../../../tests/test_original_grading.py",
+      "changes": "Adapt imports and mock paths to harbor_video.vendor; keep test fixtures in temporary storage and honor configured FFMPEG."
+    },
+    {
+      "source": "minimal_video_pipeline/cross_agent_protocol/test_media.py",
+      "source_sha256": "ae43d26899f5483301d11b25d45b70ee4d18c8b476ad148e292b9e611237ccc4",
+      "vendored_file": "../../../tests/test_original_media.py",
+      "changes": "Adapt imports and mock paths to harbor_video.vendor; keep test fixtures in temporary storage and honor configured FFMPEG."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "date_utc": "2026-12-07",
+  "versions": {
+    "harbor": "0.28.0",
+    "python": "3.13.12",
+    "pillow": "12.3.0"
+  },
+  "tests": {
+    "passed": 110,
+    "failed": 0,
+    "skipped": 0,
+    "subtests_passed": 33
+  },
+  "model_api_calls": 0,
+  "source_experiments_modified": false,
+  "docker_daemon_available": false,
+  "docker_end_to_end_validated": false,
+  "harbor_task_schema_validation": {
+    "passed": true,
+    "tasks": 5
+  },
+  "native_harbor_dry_run": {
+    "exit_code": 1,
+    "blocked_at": "Docker daemon preflight",
+    "models_called": 0
+  },
+  "actual_release_compile": {
+    "passed": true,
+    "single_tasks": 100,
+    "domain_chain_tasks": 20,
+    "videos": 100,
+    "domains": 20,
+    "slots_per_condition": 1075,
+    "coarse": 627,
+    "fine": 448,
+    "synthetic_fixture": false,
+    "media_paths_present": true
+  },
+  "local_single_smoke": {
+    "passed": true,
+    "trials": 5,
+    "slots": 20,
+    "asked": 15,
+    "gated_zero": 5
+  },
+  "local_chain_smoke": {
+    "passed": true,
+    "trials": 1,
+    "coverage": {
+      "expected": 20,
+      "observed": 20,
+      "complete": true,
+      "committed": 20,
+      "asked": 15,
+      "gated_zero": 5,
+      "ungraded": 0
+    },
+    "signed_summary_verified": true
+  },
+  "scope": "Synthetic protocol validation only; no real harness/model readiness claim."
+}

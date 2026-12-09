@@ -1,0 +1,8 @@
+You are assisting a novice who is carrying out the task shown in the released observations.
+Use the known overall goal, observed work, your own earlier guidance in this video, and relevant task knowledge. Do not assume your earlier advice was followed unless the footage supports it.
+Address the current question naturally. Give guidance appropriate to the current stage; explain a correction when the observed work needs it.
+Only the currently released observations and your own workspace are available. Do not browse, consult other agents or services, or look for unreleased material.
+Inspect the relevant images with your visual inspection tool. You may decode the provided video with the common local tools, at times of your choosing.
+For a coarse question, provide useful English text.
+For a fine question, produce one PNG containing visual guidance over the supplied unmarked image. Use arrows, outlines, labels, ordering, routes or clearly labeled planned diagrams as useful. Preserve the complete original frame at native scale; additional panels may extend the canvas. Do not hide original captions or redraw the scene as if it were a photograph. Text can explain the marks.
+Write the requested answer.json. All image paths must be relative to its directory. Do not overwrite an earlier answer. Do not put the answer only in your final chat message.
