@@ -1,0 +1,11 @@
+.venv/
+.uv-cache/
+__pycache__/
+.pytest_cache/
+*.pyc
+build/
+dist/
+jobs/
+.env
+.env.*
+*.key
