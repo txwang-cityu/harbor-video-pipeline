@@ -2,7 +2,7 @@
 
 基于 **Harbor 0.28.0** 的视频交互评测框架，支持沙箱执行、可替换的 harness/model、同会话顺序答题、视频增量公开、操作门控、独立匿名评分，以及逐物理请求的 token、缓存和成本记录。
 
-**版本：0.1.0。** 仓库包含完整 Python 包、锁定依赖、合成视频生成器、脚本驱动和测试。克隆后可直接运行无需 API key 的合成流程。真实评测需要独立数据集与外部模型驱动；本版本不附带真实视频数据、供应商凭据或已经接入的真实模型驱动。
+**版本：0.1.0。** 正式数据源为已有的 `benchmark_final/` 数据包。克隆仓库后，通过 `VIDEO_DATASET_ROOT` 指定本地数据副本，导出 Harbor 任务并配置模型驱动与凭据。数据包独立存放，仓库提供代码、锁定依赖和测试；真实模型驱动需要按本文接口接入。
 
 ## 目录
 
@@ -44,54 +44,58 @@ docker compose version
 
 ## 快速开始
 
-### Docker 完整流程
+### 指定数据集并导出任务
+
+将 `VIDEO_DATASET_ROOT` 设置为本地已有的 `benchmark_final/` 根目录。该目录应直接包含 `manifest.json`，而非数据目录的上级。
 
 ```bash
-uv run --frozen harbor-video smoke \
-  --backend docker --out build/smoke-single --mode single
+export VIDEO_DATASET_ROOT="/absolute/path/to/benchmark_final"
+test -f "$VIDEO_DATASET_ROOT/manifest.json"
+
+uv run --frozen harbor-video export \
+  --dataset "$VIDEO_DATASET_ROOT" \
+  --out build/eval-single --mode single
+uv run --frozen harbor-video validate --tasks build/eval-single/tasks
 ```
 
-该命令自动生成合成视频、编译计划、生成 Harbor tasks/job，启动 Docker 中的脚本驱动与独立 verifier。**无需真实数据集、模型账号或 API key，不产生模型 API 请求。**
+`VIDEO_DATASET_ROOT` 是供 shell 展开的路径变量，CLI 通过显式的 `--dataset` 参数读取它。数据副本路径不同，只需修改此变量。
 
-默认并发 1、每个 task 运行 1 次、自动重试 0、运行期 `no-network`。镜像构建仍需联网。
+上述步骤只读取真实数据，检查标注、操作映射和媒体文件，生成冻结计划与 Harbor tasks；无需 API key，不启动容器或模型。导出目录位于数据包之外，不修改数据源。
 
-| 模式 | Harbor trial | 会话 | 题目槽位 | 脚本回答 | 门控零分 |
+| 模式 | Harbor task | 会话范围 | 固定题槽 | 粗题 | 细题 |
 | --- | ---: | --- | ---: | ---: | ---: |
-| `single` | 5 | 每视频一个 SID | 20 | 15 | 5 |
-| `domain_chain` | 1 | 五视频共用一个 SID | 20 | 15 | 5 |
+| `single` | 100 | 每视频一个原生 SID | 1,075 | 627 | 448 |
+| `domain_chain` | 20 | 每域五视频共用一个原生 SID | 1,075 | 627 | 448 |
 
-每个完成的合成 trial 应产生 `{"protocol_valid": 1.0}` reward；它表示协议通过，**不是模型准确率**。
+表中数量对应 20 域、100 视频的完整发布数据集。两个模式是独立评测条件，分别运行时合计 2,150 个题槽。门控跳过题仍保留在固定分母中。
 
-```bash
-uv run --frozen harbor-video smoke \
-  --backend docker --out build/smoke-chain --mode domain_chain
-```
-
-每次使用新的 `--out` 目录。程序拒绝覆盖已有输出；更换输出目录会创建新的运行，并不恢复旧会话。
-
-### 分步准备与启动
+五视频连续会话的任务导出：
 
 ```bash
-uv run --frozen harbor-video prepare-smoke \
-  --out build/prepared-single --mode single
-uv run --frozen harbor-video validate --tasks build/prepared-single/tasks
-uv run --frozen harbor run --config build/prepared-single/job.json --dry-run
-uv run --frozen harbor run --config build/prepared-single/job.json
+uv run --frozen harbor-video export \
+  --dataset "$VIDEO_DATASET_ROOT" \
+  --out build/eval-chain --mode domain_chain --chain-seed 20261107
+uv run --frozen harbor-video validate --tasks build/eval-chain/tasks
 ```
 
-`validate` 只检查 task/job schema。Harbor 的 `--dry-run` 还会执行环境预检，因此也需要可连接的 Docker daemon。
+每次导出使用新的 `--out` 目录，程序拒绝覆盖已有输出。继续同一次实验应复用原冻结计划和原生会话；重新导出不会自动恢复已有会话。
 
-### 无 Docker 的本地检查
+### 配置和启动评测
+
+按 [Harness 与 Model 配置](#harness-与-model-配置) 安装驱动、设置网络并创建 `build/eval-single/job.json`；按 [API key 与 Endpoint](#api-key-与-endpoint) 配置 `.env`。然后运行：
 
 ```bash
-uv run --frozen pytest -q
-uv run --frozen harbor-video smoke \
-  --backend local --out build/local-single --mode single
-uv run --frozen harbor-video smoke \
-  --backend local --out build/local-chain --mode domain_chain
+uv run --env-file .env --frozen harbor-video validate \
+  --tasks build/eval-single/tasks
+uv run --env-file .env --frozen harbor run \
+  --config build/eval-single/job.json --dry-run
+uv run --env-file .env --frozen harbor run \
+  --config build/eval-single/job.json
 ```
 
-各输出目录的 `local-smoke-results.json` 中，`all_verified` 应为 `true`。`local` 是只支持内置脚本的未隔离测试执行器，不支持真实模型或任意外部命令。
+`validate` 检查 task/job schema。Harbor `--dry-run` 还检查 Docker daemon；最后一条命令才执行真实模型评测并产生 API 用量。导出任务默认 `no-network`，启动前需配置模型服务域名和驱动。
+
+本文 job 配置默认并发 1、每 task 运行 1 次、自动重试 0。提高 `n_concurrent_trials` 可并行多个视频或域会话；同一会话内部保持顺序。仓库提供的驱动接口仍需对具体 harness/model 完成接入验证。
 
 ## 数据集
 
@@ -101,13 +105,9 @@ Harbor dataset 是一组 task；task 包含 `instruction.md`、`task.toml`、环
 
 本项目从视频数据包编译本地 Harbor tasks。一个 task 对应一个完整视频会话，或同域五视频连续会话，所有问题不会一次性写进 `instruction.md`。仓库提供任务生成器，不包含可直接用 `harbor run --repo ...` 启动的预生成真实任务集。
 
-### 合成数据
-
-`smoke` / `prepare-smoke` 自动在 `<out>/dataset/` 生成 5 个短视频、PNG、标注与操作映射，无需外部数据下载。合成数据只能搭配 `smoke/*` 脚本模型，不能用于产生真实模型成绩。
-
 ### 真实数据包
 
-**本仓库尚未发布真实数据集下载地址或自动下载器。** 真实评测需提供符合下列格式的数据包根目录：
+直接使用运行主机上已有的 `benchmark_final/` 副本，并通过快速开始中的路径变量指定。数据集由本地路径读取，无需经过下载服务。目录结构如下：
 
 ```text
 benchmark_final/
@@ -116,7 +116,8 @@ benchmark_final/
 ├── annotations/
 │   └── <domain>/<video_id>.json
 ├── videos/                         # 实际位置由 video.path 指定
-└── assets/                         # 实际位置由 input_image/reference_image 指定
+├── assets/                         # 实际位置由 input_image/reference_image 指定
+└── indices/                        # 发布包中的媒体索引
 ```
 
 `manifest.json` 的门控配置形如：
@@ -134,24 +135,9 @@ benchmark_final/
 }
 ```
 
-每个标注包含 `video` 和顺序题目 `items`。粗题具有参考答案与 rubric；细题具有 input/reference PNG、精确帧时间信息与 criteria。操作映射将细题关联到父粗题和待检查操作。媒体路径相对于数据包根目录，文件必须存在且不能越界。完整可运行的格式示例由 `prepare-smoke` 生成，生成代码为 `src/harbor_video/fixtures.py`。
+每个标注包含 `video` 和顺序题目 `items`。粗题具有参考答案与 rubric；细题具有 input/reference PNG、精确帧时间信息与 criteria。操作映射将细题关联到父粗题和待检查操作。媒体路径相对于数据包根目录，文件必须存在且不能越界。以发布包中的 manifest、标注和操作映射为准；`export` 会执行结构及媒体路径校验。
 
-```bash
-uv run --frozen harbor-video export \
-  --dataset /absolute/path/to/benchmark_final \
-  --out build/eval-single --mode single
-uv run --frozen harbor-video validate --tasks build/eval-single/tasks
-```
-
-`export` 只编译与校验，不调用模型，也不创建真实评测的 `job.json`。可重复传入 `--domain DOMAIN` / `--video-id ID` 选择子集。
-
-```bash
-uv run --frozen harbor-video export \
-  --dataset /absolute/path/to/benchmark_final \
-  --out build/eval-chain --mode domain_chain --chain-seed 20261107
-```
-
-`domain_chain` 要求每个选中域完整包含 5 个视频；顺序由固定种子决定。兼容性验证所用发布集为 20 域、100 视频，每种条件 1,075 个题槽，对应 100 个 single task 或 20 个 chain task。两种条件分开运行和统计。
+`export` 只编译与校验，不调用模型，也不创建评测 `job.json`；job 完整模板见下一节。可重复传入 `--domain DOMAIN` / `--video-id ID` 选择子集。`domain_chain` 要求每个选中域完整包含 5 个视频，顺序由 `--chain-seed` 固定，默认值为 20261107。
 
 ### 数据隔离与保存
 
@@ -176,7 +162,6 @@ Harbor agent 固定使用 `harbor_video.agent:VideoPipelineAgent`，被测 harne
 
 | 配置 | 作用 |
 | --- | --- |
-| `harness=scripted` | 内置合成脚本，仅用于 smoke |
 | `harness=command` | 通过 JSON 文件协议调用沙箱中的外部驱动 |
 | `driver_command` | 容器内驱动命令，JSON 字符串数组 |
 | `agents[].model_name` | 原样传给驱动的确切模型标识；使用 job 文件时在此修改 |
@@ -184,15 +169,7 @@ Harbor agent 固定使用 `harbor_video.agent:VideoPipelineAgent`，被测 harne
 | `context_tokens` / `max_output_tokens` | 请求上下文与输出上限 |
 | `checker_command` / `grader_command` | 宿主机上的独立辅助命令 |
 
-验证合成模型切换：
-
-```bash
-uv run --frozen harbor-video smoke \
-  --backend docker --out build/smoke-omit \
-  --harness command --model smoke/omit
-```
-
-`smoke/omit` 每视频产生 2 个粗题回答和 2 个门控零分；`smoke/error` 注入基础设施错误，应保留 pending 且无有效 reward。默认 `smoke/perfect` 也故意省略一个操作点，以覆盖门控分支。
+正式评测的 job 使用 `harness=command`。切换模型修改 `agents[].model_name`；切换 harness 修改容器镜像与 `driver_command`，数据计划和评测协议保持一致。
 
 ### 接入真实驱动
 
@@ -284,7 +261,7 @@ uv run --env-file .env --frozen harbor run \
   --config build/eval-single/job.json
 ```
 
-最后一条命令在真实驱动配置完成后会产生付费请求。合成 smoke 不需要本节配置。
+最后一条命令在真实驱动配置完成后会产生付费请求。仅导出数据和执行 `validate` 时无需 API key。
 
 `uv run --env-file` 将变量加载到宿主进程；Harbor 运行时解析 job 中的 `${SUT_API_KEY}` 引用，只把显式配置的 SUT 变量传给容器驱动。checker/grader 在宿主机执行，继承宿主环境并读取各自变量。独立 verifier 只校验签名摘要，不调用评分模型，无需 grader key。
 
@@ -378,10 +355,9 @@ uv run --env-file .env --frozen harbor run \
 
 ```text
 <out>/
-├── dataset/                        # 仅 smoke 自动生成
 ├── plan/plan.json                  # 宿主冻结计划
 ├── tasks/<task>/                   # task、环境、private 描述与 verifier
-├── job.json                        # smoke 自动生成，真实评测需配置
+├── job.json                        # 按本文模板配置
 └── jobs/<job>/<trial>/
     ├── agent/results.json          # 已签名公开摘要
     ├── private-controller/         # 宿主私有执行与计费证据
@@ -395,12 +371,12 @@ Harbor job/trial 名称由实际运行生成。`private-controller/` 与 `agent/
 
 ```bash
 uv run --frozen harbor-video collect \
-  --plan build/smoke-single/plan/plan.json \
-  --jobs build/smoke-single/jobs \
-  --out build/smoke-single/collected.json
+  --plan build/eval-single/plan/plan.json \
+  --jobs build/eval-single/jobs \
+  --out build/eval-single/collected.json
 ```
 
-真实评测换成对应的 plan/jobs。聚合顺序为题目 → 视频 → 域，使用冻结分母，不能直接平均 Harbor trial reward。不同配置与模式分组统计，不混合不同冻结计划的 reports。
+chain 条件使用其对应的 plan/jobs 路径。聚合顺序为题目 → 视频 → 域，使用冻结分母，不能直接平均 Harbor trial reward。不同配置与模式分组统计，不混合不同冻结计划的 reports。
 
 ### 物理请求账本
 
@@ -437,17 +413,15 @@ Harbor `AgentContext` 的 token/cache/cost 摘要只含 SUT。仓库不内置供
 
 | 命令 | 用途 |
 | --- | --- |
-| `prepare-smoke --out DIR` | 生成合成数据、tasks/job，暂不执行 |
-| `smoke --backend local\|docker --out DIR` | 生成并运行合成流程 |
 | `export --dataset DIR --out DIR` | 真实数据校验、冻结计划和 task 导出 |
 | `validate --tasks DIR` | Harbor task 和相邻 job 配置检查 |
 | `collect --plan FILE --jobs DIR --out FILE` | 按固定分母汇总评分 |
 
-生成命令支持 `--mode single|domain_chain`；smoke 支持 `--harness scripted|command`、`--model smoke/perfect|smoke/omit|smoke/error`；export 支持重复的 `--domain` / `--video-id` 和 `--chain-seed`。完整参数：`uv run --frozen harbor-video <command> --help`。
+`export` 支持 `--mode single|domain_chain`、重复的 `--domain` / `--video-id` 和 `--chain-seed`。完整参数：`uv run --frozen harbor-video <command> --help`。
 
 ## 验证状态与故障排查
 
-0.1.0 验证记录为 **110 个测试与 33 个 subtests 通过**，覆盖原协议、门控、评分、PTS 媒体、恢复、用量归一化、任务生成与 Harbor API/schema。single/chain 本地合成流程及真实发布集只读导出检查通过。
+0.1.0 验证记录为 **110 个测试与 33 个 subtests 通过**，覆盖原协议、门控、评分、PTS 媒体、恢复、用量归一化、任务生成与 Harbor API/schema。真实 `benchmark_final` 发布集的 single/chain 导出及 Harbor task schema 检查通过；两个模式均包含 1,075 个题槽。
 
 **实际 Docker 生命周期和真实 harness/model 接入尚未完成端到端验证。** 已记录的 Harbor dry-run 因 Docker daemon 不可连接而未通过环境预检；本地脚本测试不替代容器隔离或模型能力验证。证据见 [验证记录](docs/VALIDATION.md)。
 
@@ -458,7 +432,7 @@ Harbor `AgentContext` 的 token/cache/cost 摘要只含 SUT。仓库不内置供
 | 输出目录已存在 | 新运行使用新目录；恢复先保留原证据并核对 SID |
 | 缺少宿主环境变量 | 使用 `--env-file .env` 或先 export，核对 job 引用名 |
 | API 无法访问 | 检查 endpoint、协议、task 网络模式与 allowed_hosts |
-| 要求外部 driver/checker/grader | 安装并配置真实驱动，不能用 smoke 替代 |
+| 要求外部 driver/checker/grader | 安装并配置真实驱动，核对容器与宿主命令路径 |
 | 没有有效 reward | 检查 private report、Harbor exception 和 verifier 状态；pending 不等于零分 |
 | usage/cost 为 null | 补原请求证据或定价信息，不重发模型请求 |
 
